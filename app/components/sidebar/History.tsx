@@ -11,6 +11,23 @@ import { formatDateLabel } from '@/utils/date/formatDateLabel';
 
 import { Pencil, Trash2, Plus, ClipboardPaste } from 'lucide-react';
 
+const isYesterday = (timestamp: number): boolean => {
+    const date = new Date(timestamp);
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    return (
+        date.getFullYear() === yesterday.getFullYear() &&
+        date.getMonth() === yesterday.getMonth() &&
+        date.getDate() === yesterday.getDate()
+    );
+};
+
+const getDateLabel = (timestamp: number): string => {
+    if (isYesterday(timestamp)) return 'Вчера';
+    return formatDateLabel(timestamp);
+};
+
 export const History = () => {
     const scenes = useItemsStore((state) => state.scenes);
     const currentSceneId = useItemsStore((state) => state.currentSceneId);
@@ -92,7 +109,7 @@ export const History = () => {
         if (!action.timestamp) return;
 
         const originalIndex = history.indexOf(action);
-        const dateLabel = formatDateLabel(action.timestamp);
+        const dateLabel = getDateLabel(action.timestamp);
         const lastGroup = groupedHistory[groupedHistory.length - 1];
 
         if (lastGroup && lastGroup.date === dateLabel) {
@@ -115,14 +132,11 @@ export const History = () => {
 
             {groupedHistory.map((group, groupIndex) => (
                 <div key={groupIndex} className="flex flex-col gap-1">
-                    <div className="flex items-center justify-center my-2">
-                        <span className="text-xs text-foreground/50 px-3 py-1 bg-depth-3/50 rounded-full">{group.date}</span>
-                    </div>
-
                     {group.items.map((action, index) => {
                         const originalIndex = group.indices[index];
                         const isCurrent = originalIndex === historyPosition;
                         const isInFuture = originalIndex > historyPosition;
+                        const isFirstOfDay = index === 0;
 
                         const actionInfo = getActionInfo(action);
                         const itemNames = getItemNames(action);
@@ -162,10 +176,16 @@ export const History = () => {
 
                                     <span
                                         className={`
-                                            text-xs tabular-nums 
-                                            ${isCurrent ? 'text-text-accent' : 'text-foreground'}
+                                            text-xs tabular-nums whitespace-nowrap shrink-0
+                                            ${isCurrent ? 'text-text-accent' : 'text-foreground/70'}
                                         `}
                                     >
+                                        {isFirstOfDay && (
+                                            <span className={isCurrent ? 'text-text-accent' : 'text-foreground/70'}>
+                                                {group.date},{' '}
+                                            </span>
+                                        )}
+
                                         {timeString}
                                     </span>
                                 </div>
