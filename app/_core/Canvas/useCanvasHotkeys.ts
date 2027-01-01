@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 
 import { useCanvasStore } from '@/store/useCanvasStore';
 import { useItemsStore } from '@/store/useItemsStore';
@@ -19,7 +18,6 @@ import { selectAllItems } from '@/utils/items/selectAllItems';
 
 import { selectAllNodes } from '@/utils/nodes/selectAllNodes';
 import { createNode } from '@/utils/nodes/createNode';
-import { getSelectedNodesIds } from '@/utils/nodes/getSelectedNodes';
 
 import { selectAllEdges } from '@/utils/edges/selectAllEdges';
 import { initEdge } from '@/utils/edges/initEdge';
@@ -75,8 +73,6 @@ const updateCursor = () => {
 };
 
 export function useCanvasHotkeys() {
-    const router = useRouter();
-
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.repeat) return;

@@ -25,8 +25,6 @@ export function SceneList() {
     const currentSceneId = useItemsStore((state) => state.currentSceneId);
     const setCurrentSceneId = useItemsStore((state) => state.setCurrentSceneId);
 
-    const currentNodeId = useItemsStore((state) => state.currentNodeId);
-
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
     const [visibleRange, setVisibleRange] = useState({ start: 0, end: 0 });
@@ -142,8 +140,6 @@ export function SceneList() {
             }
         };
     }, []);
-
-    if (currentNodeId) return null;
 
     const handleCreateScene = async () => {
         const sceneId = await createScene();

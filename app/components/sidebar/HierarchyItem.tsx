@@ -1,7 +1,6 @@
 'use client';
 
 import { memo, type MouseEvent, useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 import type { CanvasItem, Node } from '@/_core/_/canvas.types';
 import type { Parameter } from '@/_core/_/parameter';
@@ -34,11 +33,7 @@ export const HierarchyItem = memo(function HierarchyItem({
     selectedItemIds = [],
     isParameter = false,
 }: HierarchyItemProps) {
-    const router = useRouter();
-
     const [isExpanded, setIsExpanded] = useState(true);
-
-    const currentNodeId = useItemsStore((state) => state.currentNodeId);
 
     if (isParameter) {
         const parameter = item as Parameter;
@@ -80,8 +75,8 @@ export const HierarchyItem = memo(function HierarchyItem({
                     }}
                 >
                     <div className="w-full px-3 h-9 rounded-md outline-none tabular-nums flex items-center text-nowrap relative z-10 border bg-depth-2 hover:bg-depth-3 border-depth-3">
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
-                            <ScanBox size={16} className="shrink-0 text-foreground" />
+                        <div className="flex items-center gap-2 flex-1">
+                            <ScanBox size={16} className="min-w-4 text-foreground" />
 
                             <div className="border-l h-5 border-depth-4" />
 
@@ -101,8 +96,6 @@ export const HierarchyItem = memo(function HierarchyItem({
     const node = isNode ? (canvasItem as Node) : null;
 
     const parameters = node?.parameters ?? [];
-
-    const isNodeTabOpen = currentNodeId === canvasItem.id;
 
     const hasParameters = parameters.length > 0;
 
@@ -214,13 +207,6 @@ export const HierarchyItem = memo(function HierarchyItem({
                                 />
                             </>
                         )}
-
-                        {isNode &&
-                            (isNodeTabOpen ? (
-                                <PackageOpen size={16} className={isSelected ? 'text-text-accent' : 'text-foreground'} />
-                            ) : (
-                                <Package size={16} className={isSelected ? 'text-text-accent' : 'text-foreground'} />
-                            ))}
 
                         {isEdge && (
                             <LineSquiggle size={16} className={isSelected ? 'text-text-accent' : 'text-foreground'} />

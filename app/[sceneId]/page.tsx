@@ -29,12 +29,6 @@ export default function Canvas() {
         useCanvasRefsStore.setState({ canvasRef });
     }, []);
 
-    const { setCurrentNodeIds } = useItemsStore();
-
-    useEffect(() => {
-        setCurrentNodeIds(null);
-    }, [setCurrentNodeIds]);
-
     const isCanvasHydrated = useStoreHydration(useCanvasStore);
     const isItemsHydrated = useStoreHydration(useItemsStore);
 

@@ -13,9 +13,6 @@ export interface ItemsState {
     selectedItemIds: string[];
     setSelectedItemIds: (ids: string[]) => void;
 
-    currentNodeId: string | null;
-    setCurrentNodeIds: (id: string | null) => void;
-
     parameters: Parameter[];
     setParameters: (parameters: Parameter[]) => void;
 
@@ -46,9 +43,6 @@ export const useItemsStore = create<ItemsState>()(
 
             currentSceneId: null,
             setCurrentSceneId: (id) => set({ currentSceneId: id }),
-
-            currentNodeId: null,
-            setCurrentNodeIds: (currentNodeId) => set({ currentNodeId }),
 
             parameters: [],
             setParameters: (parameters) => set({ parameters }),
