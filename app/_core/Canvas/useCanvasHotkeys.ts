@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, RefObject } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useCanvasStore } from '@/store/useCanvasStore';
@@ -75,13 +75,10 @@ const updateCursor = () => {
     document.body.style.cursor = isSpacePressed ? 'grab' : '';
 };
 
-export function useCanvasHotkeys(canvasRef: RefObject<HTMLCanvasElement | null>) {
+export function useCanvasHotkeys() {
     const router = useRouter();
 
     useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.repeat) return;
 
@@ -202,5 +199,5 @@ export function useCanvasHotkeys(canvasRef: RefObject<HTMLCanvasElement | null>)
                 refsState.isSpacePressed.current = false;
             }
         };
-    }, [canvasRef]);
+    }, []);
 }
