@@ -81,15 +81,14 @@ export function SidebarPanel({ panel }: { panel: SidebarPanelType }) {
             />
 
             <div className="flex flex-col items-center gap-1 p-1 border-r border-depth-3">
-                <div className="flex-1">
-                    {panelOptions.map((option) => (
-                        <button
-                            key={option.value}
-                            onClick={() => {
-                                setPanelType(sidebarPanels, setSidebarPanels, panel.id, option.value);
-                                closeMenu();
-                            }}
-                            className={`
+                {panelOptions.map((option) => (
+                    <button
+                        key={option.value}
+                        onClick={() => {
+                            setPanelType(sidebarPanels, setSidebarPanels, panel.id, option.value);
+                            closeMenu();
+                        }}
+                        className={`
                                 flex items-center justify-center gap-2 w-9 h-9 text-left text-sm rounded-md cursor-pointer
                                 ${
                                     option.label === currentPanelTitle
@@ -97,12 +96,11 @@ export function SidebarPanel({ panel }: { panel: SidebarPanelType }) {
                                         : 'bg-depth-1 hover:bg-depth-2'
                                 }
                             `}
-                            title={option.label}
-                        >
-                            {option.icon && <option.icon size={18} />}
-                        </button>
-                    ))}
-                </div>
+                        title={option.label}
+                    >
+                        {option.icon && <option.icon size={18} />}
+                    </button>
+                ))}
 
                 <div className="flex flex-col justify-end flex-1">
                     <ThemeToggle />
