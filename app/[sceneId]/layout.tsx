@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 
 import { TitleUpdater } from '@/components/scene/TitleUpdater';
-import { Breadcrumbs } from '@/components/scene/Breadcrumbs';
 import { SceneList } from '@/components/scene/SceneList';
 import { Sidebar } from '@/components/sidebar/Sidebar';
 import { Coordinates } from '@/components/scene/Coordinates';
@@ -25,7 +24,6 @@ export default function CanvasLayout({ children }: { children: ReactNode }) {
 
                     <hr className="h-6 mx-1 border-l border-depth-3" />
 
-                    <Breadcrumbs />
                     <SceneList />
                 </div>
 
