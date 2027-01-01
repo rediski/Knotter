@@ -19,7 +19,6 @@ import { selectAllItems } from '@/utils/items/selectAllItems';
 
 import { selectAllNodes } from '@/utils/nodes/selectAllNodes';
 import { createNode } from '@/utils/nodes/createNode';
-import { openNodeTab } from '@/utils/nodes/openNodeTab';
 import { getSelectedNodesIds } from '@/utils/nodes/getSelectedNodes';
 
 import { selectAllEdges } from '@/utils/edges/selectAllEdges';
@@ -123,16 +122,6 @@ export function useCanvasHotkeys() {
             if (!isCtrl && !isShift && TOGGLE_MAP[key]) {
                 e.preventDefault();
                 TOGGLE_MAP[key]();
-                return;
-            }
-
-            if (e.code === 'Enter') {
-                const selectedNodesIds = getSelectedNodesIds();
-
-                if (selectedNodesIds.length > 0) {
-                    openNodeTab(selectedNodesIds[0], router);
-                }
-
                 return;
             }
 

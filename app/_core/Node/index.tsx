@@ -1,7 +1,6 @@
 'use client';
 
-import { useRef, useEffect, type RefObject } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRef, type RefObject } from 'react';
 
 import { NODE_SIZE } from '@/_core/_/canvas.constants';
 
@@ -16,7 +15,6 @@ import { useItemsStore } from '@/store/useItemsStore';
 
 import { getNodes } from '@/utils/nodes/getNodes';
 import { getScreenCoords } from '@/utils/canvas/getScreenCoords';
-import { openNodeTab } from '@/utils/nodes/openNodeTab';
 
 export const Node = ({
     containerRef,
@@ -27,11 +25,7 @@ export const Node = ({
     isNodePage?: boolean;
     nodeId?: string | null;
 }) => {
-    const router = useRouter();
     const nodeRef = useRef<HTMLDivElement>(null);
-
-    const clickTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-    const DOUBLE_CLICK_DELAY = 250;
 
     const zoomLevel = useCanvasStore((state) => state.zoomLevel);
     const tooltipMode = useCanvasStore((state) => state.tooltipMode);
@@ -47,28 +41,6 @@ export const Node = ({
     const nodes = getNodes(items);
 
     const displayedNodes = isNodePage && forcedNodeId ? nodes.filter((node) => node.id === forcedNodeId) : nodes;
-
-    const handleNodeClick = (nodeId: string) => {
-        if (clickTimeoutRef.current) {
-            clearTimeout(clickTimeoutRef.current);
-            clickTimeoutRef.current = null;
-
-            openNodeTab(nodeId, router);
-            return;
-        }
-
-        clickTimeoutRef.current = setTimeout(() => {
-            clickTimeoutRef.current = null;
-        }, DOUBLE_CLICK_DELAY);
-    };
-
-    useEffect(() => {
-        return () => {
-            if (clickTimeoutRef.current) {
-                clearTimeout(clickTimeoutRef.current);
-            }
-        };
-    }, []);
 
     return (
         <div ref={nodeRef} className="absolute inset-0 select-none">
@@ -90,7 +62,6 @@ export const Node = ({
                             transform: `translate(-50%, -50%) scale(${zoomLevel})`,
                             transformOrigin: 'center',
                         }}
-                        onClick={() => handleNodeClick(node.id)}
                     >
                         <NodeRenderer node={node} isNodePage={isNodePage} />
                     </div>

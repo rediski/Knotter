@@ -42,7 +42,7 @@ export default function Canvas() {
 
     useCanvasInteraction({ containerRef, canvasRef });
     useCanvasHotkeys();
-    useCanvasRenderer(canvasRef);
+    useCanvasRenderer();
 
     const { isOpen, position, handleContextMenu, closeMenu } = useContextMenu();
 

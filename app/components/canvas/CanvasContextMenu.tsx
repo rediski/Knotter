@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, memo } from 'react';
-import { useRouter } from 'next/navigation';
 
 import { ContextMenu } from '@/components/UI/ContextMenu';
 import { ContextMenuItem } from '@/components/UI/ContextMenuItem';
@@ -19,9 +18,6 @@ import { selectAllNodes } from '@/utils/nodes/selectAllNodes';
 import { createNode } from '@/utils/nodes/createNode';
 import { initEdge } from '@/utils/edges/initEdge';
 
-import { openNodeTab } from '@/utils/nodes/openNodeTab';
-import { getSelectedNodesIds } from '@/utils/nodes/getSelectedNodes';
-
 type CanvasContextMenuProps = {
     isOpen: boolean;
     position: { x: number; y: number };
@@ -29,7 +25,6 @@ type CanvasContextMenuProps = {
 };
 
 export const CanvasContextMenu = memo(function CanvasContextMenu({ isOpen, position, closeMenu }: CanvasContextMenuProps) {
-    const router = useRouter();
     const menuRef = useRef<HTMLDivElement | null>(null);
 
     const { currentSceneId, scenes, selectedItemIds } = useItemsStore();
@@ -39,16 +34,6 @@ export const CanvasContextMenu = memo(function CanvasContextMenu({ isOpen, posit
     const nodes = getNodes(items);
 
     useClickOutside(menuRef, closeMenu);
-
-    const handleOpenTab = () => {
-        const selectedNodesIds = getSelectedNodesIds();
-
-        if (selectedNodesIds.length > 0) {
-            openNodeTab(selectedNodesIds[0], router);
-        }
-
-        closeMenu();
-    };
 
     return (
         <ContextMenu isOpen={isOpen} position={position} ref={menuRef}>
@@ -121,10 +106,6 @@ export const CanvasContextMenu = memo(function CanvasContextMenu({ isOpen, posit
                 ]}
             >
                 Создать
-            </ContextMenuItem>
-
-            <ContextMenuItem key="open-tab" onClick={handleOpenTab} disabled={selectedItemIds.length === 0} shortcut="Enter">
-                Открыть
             </ContextMenuItem>
 
             <hr className="border-b-0 border-depth-6 my-1" />

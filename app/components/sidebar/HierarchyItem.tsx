@@ -8,8 +8,6 @@ import type { Parameter } from '@/_core/_/parameter';
 
 import { useItemsStore } from '@/store/useItemsStore';
 
-import { openNodeTab } from '@/utils/nodes/openNodeTab';
-
 import { useDragAndDrop } from '@/hooks/useDragAndDrop';
 import { reorderParameters } from '@/utils/parameters/reorderParameters';
 
@@ -130,14 +128,6 @@ export const HierarchyItem = memo(function HierarchyItem({
         },
     });
 
-    const handleDoubleClick = (e: MouseEvent) => {
-        e.stopPropagation();
-
-        if (isNode) {
-            openNodeTab(canvasItem.id, router);
-        }
-    };
-
     const toggleExpanded = (e: MouseEvent) => {
         e.stopPropagation();
 
@@ -164,7 +154,6 @@ export const HierarchyItem = memo(function HierarchyItem({
             data-id={canvasItem.id}
             className="relative select-none cursor-grab"
             onClick={(e) => selectItem?.(canvasItem.id, e.ctrlKey, e.shiftKey)}
-            onDoubleClick={handleDoubleClick}
             onDragStart={handleItemDragStart}
             draggable
         >
