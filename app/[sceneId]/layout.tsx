@@ -5,6 +5,7 @@ import { TitleUpdater } from '@/components/scene/TitleUpdater';
 import { Breadcrumbs } from '@/components/scene/Breadcrumbs';
 import { SceneList } from '@/components/scene/SceneList';
 import { Sidebar } from '@/components/sidebar/Sidebar';
+import { Coordinates } from '@/components/scene/Coordinates';
 
 import { Database } from 'lucide-react';
 
@@ -29,6 +30,8 @@ export default function CanvasLayout({ children }: { children: ReactNode }) {
                 </div>
 
                 {children}
+
+                <Coordinates />
             </div>
 
             <Sidebar />
