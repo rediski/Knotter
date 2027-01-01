@@ -28,6 +28,45 @@ const getDateLabel = (timestamp: number): string => {
     return formatDateLabel(timestamp);
 };
 
+const plural = (n: number, one: string, few: string, many: string): string => {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+    return many;
+};
+
+const formatNames = (names: string[]): string => {
+    if (names.length === 1) return `«${names[0]}»`;
+    if (names.length === 2) return `«${names[0]}» и «${names[1]}»`;
+    return `«${names[0]}», «${names[1]}» и ещё ${names.length - 2}`;
+};
+
+const getActionText = (action: CanvasAction): string => {
+    const names = action.items.map((item) => item.name);
+    const count = names.length;
+    const objects = plural(count, 'объект', 'объекта', 'объектов');
+
+    switch (action.type) {
+        case 'ADD_ITEMS':
+            return count === 1
+                ? `Добавлен объект ${formatNames(names)}`
+                : `Добавлено ${count} ${objects}: ${formatNames(names)}`;
+        case 'DELETE_ITEMS':
+            return count === 1
+                ? `Удалён объект ${formatNames(names)}`
+                : `Удалено ${count} ${objects}: ${formatNames(names)}`;
+        case 'PASTE_ITEMS':
+            return count === 1
+                ? `Вставлен объект ${formatNames(names)}`
+                : `Вставлено ${count} ${objects}: ${formatNames(names)}`;
+        case 'CHANGE_ITEMS':
+            return count === 1
+                ? `Изменён объект ${formatNames(names)}`
+                : `Изменено ${count} ${objects}: ${formatNames(names)}`;
+    }
+};
+
 export const History = () => {
     const scenes = useItemsStore((state) => state.scenes);
     const currentSceneId = useItemsStore((state) => state.currentSceneId);
@@ -62,39 +101,28 @@ export const History = () => {
         restoreCanvasFromHistory(actionsUpToIndex);
     };
 
-    const getActionInfo = (action: CanvasAction): { icon: ReactNode; label: string } => {
-        const actionMap: Record<CanvasAction['type'], { icon: ReactNode; label: string }> = {
+    const getActionInfo = (action: CanvasAction): { icon: ReactNode } => {
+        const actionMap: Record<CanvasAction['type'], { icon: ReactNode }> = {
             ADD_ITEMS: {
                 icon: <Plus className="w-4 h-4" />,
-                label: 'Добавлено',
             },
             DELETE_ITEMS: {
                 icon: <Trash2 className="w-4 h-4" />,
-                label: 'Удалено',
             },
             PASTE_ITEMS: {
                 icon: <ClipboardPaste className="w-4 h-4" />,
-                label: 'Вставлено',
             },
             CHANGE_ITEMS: {
                 icon: <Pencil className="w-4 h-4" />,
-                label: 'Изменено',
             },
         };
 
         return actionMap[action.type];
     };
 
-    const getItemNames = (action: CanvasAction): string => {
-        switch (action.type) {
-            case 'ADD_ITEMS':
-            case 'PASTE_ITEMS':
-            case 'CHANGE_ITEMS':
-            case 'DELETE_ITEMS':
-                return action.items.map((item) => item.name).join(', ');
-            default:
-                return '';
-        }
+    const getFullActionText = (action: CanvasAction): string => {
+        const names = action.items.map((item) => item.name).join(', ');
+        return `${getActionText(action)} — ${names}`;
     };
 
     const sortedHistory = [...history].sort((a, b) => {
@@ -139,7 +167,7 @@ export const History = () => {
                         const isFirstOfDay = index === 0;
 
                         const actionInfo = getActionInfo(action);
-                        const itemNames = getItemNames(action);
+                        const actionText = getActionText(action);
 
                         const timeString = action.timestamp ? formatTimestamp(action.timestamp) : '--:--';
 
@@ -159,9 +187,7 @@ export const History = () => {
                             >
                                 <div className="flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-2 min-w-0">
-                                        <span className={`${isCurrent ? 'text-text-accent' : 'text-foreground'}`}>
-                                            {actionInfo.icon}
-                                        </span>
+                                        <span>{actionInfo.icon}</span>
 
                                         <div
                                             className={`border-l h-5 
@@ -169,8 +195,14 @@ export const History = () => {
                                             `}
                                         />
 
-                                        <span className="font-medium truncate tabular-nums">
-                                            {actionInfo.label}: [{itemNames}]
+                                        <span
+                                            className={`
+                                                font-medium truncate
+                                                ${action.type === 'DELETE_ITEMS' ? 'line-through opacity-70' : ''}
+                                            `}
+                                            title={getFullActionText(action)}
+                                        >
+                                            {actionText}
                                         </span>
                                     </div>
 
