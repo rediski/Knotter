@@ -18,16 +18,13 @@ import { startDragging, stopDragging } from '@/utils/items/dragItems';
 import { addToHistory } from '@/utils/scene/historyManager';
 
 export function useCanvasMouseEvents(canvasRef: RefObject<HTMLCanvasElement | null>) {
-    const itemsState = useItemsStore();
-    const refsState = useCanvasRefsStore();
-
     const onMouseDown = useCallback(
         (e: MouseEvent) => {
             if (!canvasRef.current) return;
 
             const isCanvasUnderCursor = findCanvasUnderCursor(e, canvasRef.current);
 
-            const { tempEdge, setTempEdge } = itemsState;
+            const { tempEdge, setTempEdge } = useItemsStore.getState();
 
             if (tempEdge && isCanvasUnderCursor) {
                 setTempEdge(null);
@@ -39,20 +36,17 @@ export function useCanvasMouseEvents(canvasRef: RefObject<HTMLCanvasElement | nu
             handleClickOnItem(e, isCanvasUnderCursor);
             startDragging(e, canvasRef);
         },
-        [canvasRef, itemsState],
+        [canvasRef],
     );
 
     const onMouseMove = useCallback(
         (e: MouseEvent) => {
             if (!canvasRef.current) return;
 
-            const mousePosition = refsState.mousePosition;
-            const isPanning = refsState.isPanning;
-            const isDragging = refsState.isDragging;
-            const dragStartMouse = refsState.dragStartMouse;
-            const initialNodePositions = refsState.initialNodePositions;
+            const refsState = useCanvasRefsStore.getState();
+            const { mousePosition, isPanning, isDragging, dragStartMouse, initialNodePositions } = refsState;
 
-            const { tempEdge } = itemsState;
+            const { tempEdge } = useItemsStore.getState();
 
             const mousePos = getMousePosition(e, canvasRef.current);
 
@@ -86,12 +80,12 @@ export function useCanvasMouseEvents(canvasRef: RefObject<HTMLCanvasElement | nu
 
             changeNodePositions(updates);
         },
-        [canvasRef, refsState, itemsState],
+        [canvasRef],
     );
 
     const onMouseUp = useCallback(() => {
-        const initialPositions = refsState.initialNodePositions.current;
-        const movedNodes = getMovedNodes(initialPositions);
+        const { initialNodePositions } = useCanvasRefsStore.getState();
+        const movedNodes = getMovedNodes(initialNodePositions.current);
 
         if (movedNodes.length > 0) {
             addToHistory({
@@ -102,7 +96,7 @@ export function useCanvasMouseEvents(canvasRef: RefObject<HTMLCanvasElement | nu
         }
 
         stopDragging();
-    }, [refsState.initialNodePositions]);
+    }, []);
 
     return { onMouseDown, onMouseMove, onMouseUp };
 }
