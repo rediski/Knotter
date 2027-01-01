@@ -1,13 +1,16 @@
 'use client';
 
-import { useEffect, useCallback, type RefObject } from 'react';
+import { useEffect, useCallback } from 'react';
 import { useCanvasStore } from '@/store/useCanvasStore';
 import { drawCanvas } from '@/utils/canvas/drawCanvas';
+import { useCanvasRefsStore } from '@/store/useCanvasRefsStore';
 
-export function useCanvasRenderer(canvasRef: RefObject<HTMLCanvasElement | null>) {
-    const setOffset = useCanvasStore((state) => state.setOffset);
+export function useCanvasRenderer() {
     const offset = useCanvasStore((state) => state.offset);
+    const setOffset = useCanvasStore((state) => state.setOffset);
+
     const invertY = useCanvasStore((state) => state.invertY);
+    const canvasRef = useCanvasRefsStore((state) => state.canvasRef);
 
     const isInitialOffsetSet = offset.x !== 0 || offset.y !== 0;
 
