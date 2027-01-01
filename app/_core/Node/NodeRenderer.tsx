@@ -1,5 +1,7 @@
 'use client';
 
+import { memo } from 'react';
+
 import type { Node } from '@/_core/_/canvas.types';
 
 import { getShape } from '@/utils/nodes/getShape';
@@ -7,26 +9,23 @@ import { NODE_SIZE } from '@/_core/_/canvas.constants';
 
 import { useItemsStore } from '@/store/useItemsStore';
 
-export function NodeRenderer({ node, isNodePage }: { node: Node; isNodePage: boolean }) {
-    const { currentSceneId, scenes, selectedItemIds, hoveredNodeId, tempEdge } = useItemsStore();
-
-    const isSelected = selectedItemIds.includes(node.id);
-
-    const scene = currentSceneId ? scenes[currentSceneId] : null;
-    const items = scene?.items ?? [];
-
-    const nodesAtSamePosition = items.filter(
-        (item): item is Node =>
-            item.kind === 'node' && item.position.x === node.position.x && item.position.y === node.position.y,
-    );
-
-    const hasDuplicatePosition = nodesAtSamePosition.length > 1;
+export const NodeRenderer = memo(function NodeRenderer({
+    node,
+    isNodePage,
+    hasDuplicatePosition,
+}: {
+    node: Node;
+    isNodePage: boolean;
+    hasDuplicatePosition: boolean;
+}) {
+    const isSelected = useItemsStore((state) => state.selectedItemIds.includes(node.id));
+    const isHovered = useItemsStore((state) => state.hoveredNodeId === node.id);
+    const tempEdge = useItemsStore((state) => state.tempEdge);
 
     const Icon = getShape(node.shapeType).icon;
     const isPoint = node.shapeType === 'point';
 
-    const isHovered = hoveredNodeId === node.id;
-    const isHoveredWithTempEdge = isHovered && tempEdge != null && hoveredNodeId !== tempEdge;
+    const isHoveredWithTempEdge = isHovered && tempEdge != null && tempEdge !== node.id;
 
     const borderClass = (() => {
         if (hasDuplicatePosition) return 'border-red';
@@ -60,4 +59,4 @@ export function NodeRenderer({ node, isNodePage }: { node: Node; isNodePage: boo
             />
         </div>
     );
-}
+});
