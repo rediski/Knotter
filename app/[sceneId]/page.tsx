@@ -1,13 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { Node } from '@/_core/Node';
 
 import { SelectionBox } from '@/components/canvas/CanvasSelectionBox';
 import { CanvasContextMenu } from '@/components/canvas/CanvasContextMenu';
-import { Coordinates } from '@/components/scene/Coordinates';
 
 import { useCanvasInteraction } from '@/_core/Canvas/useCanvasInteraction';
 import { useCanvasRenderer } from '@/_core/Canvas/useCanvasRenderer';
@@ -16,6 +14,7 @@ import { useStoreHydration } from '@/hooks/useStoreHydration';
 
 import { useContextMenu } from '@/hooks/useContextMenu';
 import { useCanvasStore } from '@/store/useCanvasStore';
+import { useCanvasRefsStore } from '@/store/useCanvasRefsStore';
 import { useItemsStore } from '@/store/useItemsStore';
 
 import { getNodes } from '@/utils/nodes/getNodes';
@@ -25,6 +24,10 @@ import { getCurrentSceneItems } from '@/utils/canvas/getCurrentSceneItems';
 export default function Canvas() {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+    useEffect(() => {
+        useCanvasRefsStore.setState({ canvasRef });
+    }, []);
 
     const { setCurrentNodeIds } = useItemsStore();
 
@@ -38,7 +41,7 @@ export default function Canvas() {
     const items = getCurrentSceneItems();
 
     useCanvasInteraction({ containerRef, canvasRef });
-    useCanvasHotkeys(canvasRef);
+    useCanvasHotkeys();
     useCanvasRenderer(canvasRef);
 
     const { isOpen, position, handleContextMenu, closeMenu } = useContextMenu();
@@ -63,12 +66,8 @@ export default function Canvas() {
     return (
         <div ref={containerRef} className="h-full w-full relative rounded-md bg-depth-1" onContextMenu={handleContextMenu}>
             <CanvasContextMenu isOpen={isOpen} position={position} closeMenu={closeMenu} />
-            <Coordinates canvasRef={canvasRef} />
 
-            <canvas
-                ref={canvasRef}
-                className="absolute top-0 left-0 w-full h-full bg-depth-1 rounded-lg border border-depth-3"
-            />
+            <canvas ref={canvasRef} className="absolute top-0 left-0 w-full h-full bg-depth-1 rounded-lg" />
 
             <SelectionBox containerRef={containerRef} />
 
