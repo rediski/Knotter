@@ -1,29 +1,27 @@
 'use client';
 
-import { Position, Node } from '@/_core/_/canvas.types';
+import { memo } from 'react';
+
+import type { Node } from '@/_core/_/canvas.types';
 
 interface NodeTooltipProps {
     node: Node;
-    position: Position;
-    zoomLevel: number;
     isSelected: boolean;
 }
 
-export function NodeTooltip({ node, position, zoomLevel, isSelected }: NodeTooltipProps) {
+export const NodeTooltip = memo(function NodeTooltip({ node, isSelected }: NodeTooltipProps) {
     return (
         <div
             className={`
-                absolute flex flex-col gap-px px-3 py-1 border rounded-xl text-white text-xs whitespace-nowrap cursor-default select-none 
-           
+                absolute left-1/2 bottom-full
+                flex flex-col gap-px px-3 py-1 border rounded-xl text-white text-xs whitespace-nowrap
+                cursor-default select-none pointer-events-none
             `}
             style={{
-                left: `${position.x}px`,
-                top: `${position.y}px`,
-                transform: `translateX(-50%) translateY(-100%) scale(${zoomLevel})`,
-                transformOrigin: 'bottom center',
+                transform: 'translateX(-50%) translateY(-12px)',
                 backgroundColor: node.color ?? 'var(--foreground)',
                 borderColor: node.color ?? 'var(--foreground)',
-                color: node.color !== null ? '#ededed' : 'var(--background)'
+                color: node.color !== null ? '#ededed' : 'var(--background)',
             }}
         >
             <h2 className="text-base">{node.name}</h2>
@@ -37,4 +35,4 @@ export function NodeTooltip({ node, position, zoomLevel, isSelected }: NodeToolt
             />
         </div>
     );
-}
+});
