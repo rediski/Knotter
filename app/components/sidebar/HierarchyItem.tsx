@@ -5,12 +5,10 @@ import { memo, type MouseEvent, useState } from 'react';
 import type { CanvasItem, Node } from '@/_core/_/canvas.types';
 import type { Parameter } from '@/_core/_/parameter';
 
-import { useItemsStore } from '@/store/useItemsStore';
-
 import { useDragAndDrop } from '@/hooks/useDragAndDrop';
 import { reorderParameters } from '@/utils/parameters/reorderParameters';
 
-import { ChevronDown, ChevronRight, LineSquiggle, Package, PackageOpen, ScanBox } from 'lucide-react';
+import { ChevronDown, ChevronRight, LineSquiggle, Package, ScanBox } from 'lucide-react';
 
 interface HierarchyItemProps {
     item: CanvasItem | Parameter;
@@ -208,8 +206,18 @@ export const HierarchyItem = memo(function HierarchyItem({
                             </>
                         )}
 
+                        {isNode && (
+                            <Package
+                                size={16}
+                                className={`min-w-4 ${isSelected ? 'text-text-accent' : 'text-foreground'}`}
+                            />
+                        )}
+
                         {isEdge && (
-                            <LineSquiggle size={16} className={isSelected ? 'text-text-accent' : 'text-foreground'} />
+                            <LineSquiggle
+                                size={16}
+                                className={`min-w-4 ${isSelected ? 'text-text-accent' : 'text-foreground'}`}
+                            />
                         )}
 
                         <div
